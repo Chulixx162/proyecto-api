@@ -44,6 +44,7 @@ function escapeHtml(value) {
 function toggleSidebar(open) {
   els.sidebar.classList.toggle('-translate-x-full', !open);
   els.sidebarBackdrop.classList.toggle('hidden', !open);
+  document.body.classList.toggle('overflow-hidden', open);
 }
 
 function showToast(message, type = 'success') {
@@ -61,8 +62,8 @@ function showToast(message, type = 'success') {
 
 function renderLoading(text = 'Cargando datos...') {
   els.contentArea.innerHTML = `
-    <div class="bg-white border border-slate-200 rounded-xl p-12 flex flex-col items-center justify-center gap-3 text-slate-500">
-      <div class="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+    <div class="bg-white/90 border border-slate-200/80 rounded-2xl p-12 flex flex-col items-center justify-center gap-3 text-slate-500 shadow-xs">
+      <div class="w-9 h-9 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
       <p class="text-sm font-medium">${escapeHtml(text)}</p>
     </div>`;
 }
@@ -91,10 +92,10 @@ async function loadView(view) {
 
   els.navMenu.querySelectorAll('.nav-item').forEach((btn) => {
     const active = btn.dataset.view === view;
-    btn.className = `nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+    btn.className = `nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
       active
-        ? 'bg-blue-600 text-white shadow-xs'
-        : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+        ? 'bg-gradient-to-r from-indigo-500 to-violet-600 text-white shadow-md shadow-indigo-950/50'
+        : 'text-indigo-100/75 hover:bg-white/10 hover:text-white'
     }`;
   });
 
@@ -112,7 +113,7 @@ async function loadView(view) {
   els.viewSubtitle.textContent = config.subtitle;
   els.crudActions.hidden = false;
   els.crudActions.classList.remove('hidden');
-  els.btnNew.querySelector('span').textContent = `Nuevo ${config.singular}`;
+  els.btnNew.querySelector('span').textContent = `${config.newArticle || 'Nuevo'} ${config.singular}`;
 
   renderLoading();
   try {
@@ -144,68 +145,118 @@ async function renderDashboard() {
       : '0.00';
 
     const kpis = [
-      { label: 'Programas', value: programas.length, view: 'programas', icon: 'bi-journal-bookmark-fill', color: 'bg-blue-50 text-blue-600' },
-      { label: 'Aprendices', value: aprendices.length, view: 'aprendices', icon: 'bi-people-fill', color: 'bg-emerald-50 text-emerald-600' },
-      { label: 'Instructores', value: instructores.length, view: 'instructores', icon: 'bi-person-badge-fill', color: 'bg-violet-50 text-violet-600' },
-      { label: 'Cursos', value: cursos.length, view: 'cursos', icon: 'bi-laptop-fill', color: 'bg-amber-50 text-amber-600' },
-      { label: 'Matrículas', value: matriculas.length, view: 'matriculas', icon: 'bi-clipboard2-check-fill', color: 'bg-cyan-50 text-cyan-600' },
-      { label: 'Promedio Notas', value: avg, view: 'calificaciones', icon: 'bi-star-fill', color: 'bg-rose-50 text-rose-600' },
+      { label: 'Programas', value: programas.length, view: 'programas', icon: 'bi-journal-bookmark-fill', color: 'bg-indigo-50 text-indigo-600 ring-indigo-100' },
+      { label: 'Aprendices', value: aprendices.length, view: 'aprendices', icon: 'bi-people-fill', color: 'bg-teal-50 text-teal-600 ring-teal-100' },
+      { label: 'Instructores', value: instructores.length, view: 'instructores', icon: 'bi-person-badge-fill', color: 'bg-violet-50 text-violet-600 ring-violet-100' },
+      { label: 'Cursos', value: cursos.length, view: 'cursos', icon: 'bi-laptop-fill', color: 'bg-amber-50 text-amber-600 ring-amber-100' },
+      { label: 'Matrículas', value: matriculas.length, view: 'matriculas', icon: 'bi-clipboard2-check-fill', color: 'bg-cyan-50 text-cyan-600 ring-cyan-100' },
+      { label: 'Promedio Notas', value: avg, view: 'calificaciones', icon: 'bi-star-fill', color: 'bg-rose-50 text-rose-600 ring-rose-100' },
     ];
 
     const kpiHtml = kpis
       .map(
         (k) => `
-      <button type="button" data-jump="${k.view}" class="text-left bg-white border border-slate-200 hover:border-blue-300 hover:shadow-sm rounded-xl p-4 transition flex items-center justify-between cursor-pointer">
+      <button type="button" data-jump="${k.view}" class="group text-left bg-white/95 border border-slate-200/80 hover:border-indigo-300 hover:shadow-md hover:-translate-y-0.5 rounded-2xl p-4 sm:p-5 transition-all flex items-center justify-between cursor-pointer">
         <div>
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">${escapeHtml(k.label)}</p>
-          <p class="text-2xl font-bold text-slate-900 mt-1">${escapeHtml(k.value)}</p>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-indigo-600 transition-colors">${escapeHtml(k.label)}</p>
+          <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">${escapeHtml(k.value)}</p>
         </div>
-        <div class="w-11 h-11 rounded-xl ${k.color} flex items-center justify-center text-lg shrink-0">
+        <div class="w-12 h-12 rounded-2xl ${k.color} ring-1 flex items-center justify-center text-xl shrink-0 transition-transform group-hover:scale-105">
           <i class="bi ${k.icon}"></i>
         </div>
       </button>`
       )
       .join('');
 
-    const recentRows = calificaciones
-      .slice(-5)
-      .reverse()
+    const recentList = calificaciones.slice(-5).reverse();
+
+    const recentRows = recentList
       .map(
         (c) => `
-      <tr class="hover:bg-slate-50/80 transition-colors">
-        <td class="px-4 py-3 font-medium text-slate-900">${escapeHtml(c.aprendizNombre)}</td>
-        <td class="px-4 py-3 text-slate-600">${escapeHtml(c.cursoNombre)}</td>
-        <td class="px-4 py-3">${formatCell(c.nota, { type: 'grade' })}</td>
-        <td class="px-4 py-3 text-slate-600">${escapeHtml(c.observacion)}</td>
-        <td class="px-4 py-3 text-slate-500 whitespace-nowrap">${escapeHtml(c.fecha)}</td>
+      <tr class="hover:bg-indigo-50/40 transition-colors">
+        <td class="px-5 py-3.5 font-semibold text-slate-900">${escapeHtml(c.aprendizNombre)}</td>
+        <td class="px-5 py-3.5 text-slate-600">${escapeHtml(c.cursoNombre)}</td>
+        <td class="px-5 py-3.5">${formatCell(c.nota, { type: 'grade' })}</td>
+        <td class="px-5 py-3.5 text-slate-600">${escapeHtml(c.observacion)}</td>
+        <td class="px-5 py-3.5 text-slate-500 whitespace-nowrap">${escapeHtml(c.fecha)}</td>
       </tr>`
       )
       .join('');
 
+    const recentMobileCards = recentList
+      .map(
+        (c) => `
+      <div class="p-4 space-y-2">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <p class="font-semibold text-slate-900 text-sm truncate">${escapeHtml(c.aprendizNombre)}</p>
+            <p class="text-xs text-slate-500 truncate">${escapeHtml(c.cursoNombre)}</p>
+          </div>
+          ${formatCell(c.nota, { type: 'grade' })}
+        </div>
+        <p class="text-xs text-slate-600 bg-slate-50 rounded-lg px-3 py-2">${escapeHtml(c.observacion)}</p>
+        <p class="text-[11px] text-slate-400 flex items-center gap-1"><i class="bi bi-calendar3"></i> ${escapeHtml(c.fecha)}</p>
+      </div>`
+      )
+      .join('');
+
+    const totalRegistros = programas.length + aprendices.length + instructores.length + cursos.length + matriculas.length;
+
     els.contentArea.innerHTML = `
+      <section class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-teal-500 text-white p-5 sm:p-7 mb-6 shadow-lg shadow-indigo-500/20">
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div class="space-y-1.5">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-xs">
+              <i class="bi bi-stars"></i> Panel Académico
+            </span>
+            <h3 class="text-xl sm:text-2xl font-extrabold tracking-tight">Bienvenido al Sistema de Gestión</h3>
+            <p class="text-xs sm:text-sm text-indigo-100 max-w-xl">
+              Actualmente gestionas <strong>${totalRegistros} registros</strong> académicos con un promedio general de <strong>${escapeHtml(avg)}</strong>.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button type="button" data-jump="aprendices" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
+              <i class="bi bi-people-fill"></i> Aprendices
+            </button>
+            <button type="button" data-jump="calificaciones" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs sm:text-sm font-semibold backdrop-blur-xs transition cursor-pointer">
+              <i class="bi bi-star-fill"></i> Calificaciones
+            </button>
+          </div>
+        </div>
+      </section>
+
       <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 mb-6">${kpiHtml}</div>
-      <div class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
-        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-          <h3 class="text-sm font-bold text-slate-900">Últimas Calificaciones Registradas</h3>
-          <button type="button" data-jump="calificaciones" class="text-xs font-semibold text-blue-600 hover:text-blue-700 cursor-pointer">
+
+      <div class="bg-white/95 border border-slate-200/80 rounded-2xl overflow-hidden shadow-xs">
+        <div class="px-4 sm:px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/60">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center text-sm">
+              <i class="bi bi-clock-history"></i>
+            </span>
+            <h3 class="text-sm font-bold text-slate-900">Últimas Calificaciones Registradas</h3>
+          </div>
+          <button type="button" data-jump="calificaciones" class="text-xs font-bold text-indigo-600 hover:text-indigo-700 cursor-pointer shrink-0">
             Ver todas →
           </button>
         </div>
-        <div class="overflow-x-auto">
+        <div class="hidden md:block overflow-x-auto">
           <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
+            <thead class="bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200/80">
               <tr>
-                <th class="px-4 py-3">Aprendiz</th>
-                <th class="px-4 py-3">Curso</th>
-                <th class="px-4 py-3">Nota</th>
-                <th class="px-4 py-3">Observación</th>
-                <th class="px-4 py-3">Fecha</th>
+                <th class="px-5 py-3">Aprendiz</th>
+                <th class="px-5 py-3">Curso</th>
+                <th class="px-5 py-3">Nota</th>
+                <th class="px-5 py-3">Observación</th>
+                <th class="px-5 py-3">Fecha</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
-              ${recentRows || '<tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">Sin calificaciones registradas</td></tr>'}
+              ${recentRows || '<tr><td colspan="5" class="px-5 py-8 text-center text-slate-500">Sin calificaciones registradas</td></tr>'}
             </tbody>
           </table>
+        </div>
+        <div class="md:hidden divide-y divide-slate-100">
+          ${recentMobileCards || '<p class="px-4 py-8 text-center text-sm text-slate-500">Sin calificaciones registradas</p>'}
         </div>
       </div>`;
   } catch (err) {
@@ -258,32 +309,32 @@ function renderTable() {
 
   if (!filtered.length) {
     els.contentArea.innerHTML = `
-      <div class="bg-white border border-slate-200 rounded-xl p-12 text-center">
-        <i class="bi bi-inbox text-3xl text-slate-300 block mb-2"></i>
-        <p class="text-sm font-medium text-slate-700">No hay registros para mostrar</p>
+      <div class="bg-white/95 border border-slate-200/80 rounded-2xl p-12 text-center shadow-xs">
+        <i class="bi bi-inbox text-4xl text-indigo-200 block mb-2"></i>
+        <p class="text-sm font-semibold text-slate-700">No hay registros para mostrar</p>
         <p class="text-xs text-slate-500 mt-1">${term ? 'Intenta con otro término de búsqueda.' : 'Crea el primer registro para comenzar.'}</p>
       </div>`;
     return;
   }
 
   const headers = config.columns
-    .map((c) => `<th class="px-4 py-3 whitespace-nowrap">${escapeHtml(c.label)}</th>`)
+    .map((c) => `<th class="px-4 py-3.5 whitespace-nowrap">${escapeHtml(c.label)}</th>`)
     .join('');
 
   const body = filtered
     .map((row) => {
       const cells = config.columns
-        .map((c) => `<td class="px-4 py-3 text-slate-700">${formatCell(row[c.key], c)}</td>`)
+        .map((c) => `<td class="px-4 py-3.5 text-slate-700">${formatCell(row[c.key], c)}</td>`)
         .join('');
       return `
-        <tr class="hover:bg-slate-50/80 transition-colors">
+        <tr class="hover:bg-indigo-50/40 transition-colors">
           ${cells}
-          <td class="px-4 py-3 whitespace-nowrap">
+          <td class="px-4 py-3.5 whitespace-nowrap">
             <div class="flex items-center gap-1.5">
-              <button class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer" data-edit="${row.id}">
+              <button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition cursor-pointer" data-edit="${row.id}">
                 <i class="bi bi-pencil-square"></i> Editar
               </button>
-              <button class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold transition cursor-pointer" data-delete="${row.id}">
+              <button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition cursor-pointer" data-delete="${row.id}">
                 <i class="bi bi-trash3"></i> Eliminar
               </button>
             </div>
@@ -292,18 +343,66 @@ function renderTable() {
     })
     .join('');
 
+  const statusCol = config.columns.find((c) => ['bool', 'badge', 'grade'].includes(c.type));
+  const detailCols = config.columns.filter((c) => c.key !== 'id' && c !== statusCol);
+
+  const mobileCards = filtered
+    .map((row) => {
+      const titleCol = detailCols[0];
+      const titleText = titleCol ? formatCell(row[titleCol.key], titleCol) : `#${row.id}`;
+      const badgeHtml = statusCol ? formatCell(row[statusCol.key], statusCol) : '';
+      const metaHtml = detailCols
+        .slice(1)
+        .map(
+          (c) => `
+          <div class="min-w-0">
+            <dt class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${escapeHtml(c.label)}</dt>
+            <dd class="text-xs font-medium text-slate-700 truncate mt-0.5">${formatCell(row[c.key], c)}</dd>
+          </div>`
+        )
+        .join('');
+
+      return `
+        <article class="bg-white/95 border border-slate-200/80 rounded-2xl p-4 shadow-xs space-y-3">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <span class="text-[11px] font-bold text-indigo-600">#${escapeHtml(row.id)}</span>
+              <h4 class="text-sm font-bold text-slate-900 truncate">${titleText}</h4>
+            </div>
+            ${badgeHtml}
+          </div>
+          ${metaHtml ? `<dl class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">${metaHtml}</dl>` : ''}
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+            <button class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition cursor-pointer" data-edit="${row.id}">
+              <i class="bi bi-pencil-square"></i> Editar
+            </button>
+            <button class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition cursor-pointer" data-delete="${row.id}">
+              <i class="bi bi-trash3"></i> Eliminar
+            </button>
+          </div>
+        </article>`;
+    })
+    .join('');
+
   els.contentArea.innerHTML = `
-    <div class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
-      <div class="px-4 py-2.5 bg-slate-50/60 border-b border-slate-200 flex items-center justify-between text-xs text-slate-500">
-        <span>Mostrando <strong class="text-slate-700">${filtered.length}</strong> de <strong class="text-slate-700">${state.rows.length}</strong> registros</span>
+    <div class="space-y-3">
+      <div class="flex items-center justify-between px-1 text-xs text-slate-500">
+        <span>Mostrando <strong class="text-slate-800">${filtered.length}</strong> de <strong class="text-slate-800">${state.rows.length}</strong> registros</span>
       </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm text-left">
-          <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
-            <tr>${headers}<th class="px-4 py-3">Acciones</th></tr>
-          </thead>
-          <tbody class="divide-y divide-slate-100">${body}</tbody>
-        </table>
+
+      <div class="hidden md:block bg-white/95 border border-slate-200/80 rounded-2xl overflow-hidden shadow-xs">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50/90 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200/80">
+              <tr>${headers}<th class="px-4 py-3.5">Acciones</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">${body}</tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="md:hidden space-y-3">
+        ${mobileCards}
       </div>
     </div>`;
 }
@@ -311,12 +410,13 @@ function renderTable() {
 function toggleModal(modalEl, open) {
   modalEl.classList.toggle('hidden', !open);
   modalEl.classList.toggle('flex', open);
+  document.body.classList.toggle('overflow-hidden', open);
 }
 
 async function openFormModal(row = null) {
   const config = ENTITIES[state.currentView];
   state.editingId = row ? row.id : null;
-  els.modalTitle.textContent = row ? `Editar ${config.singular}` : `Nuevo ${config.singular}`;
+  els.modalTitle.textContent = row ? `Editar ${config.singular}` : `${config.newArticle || 'Nuevo'} ${config.singular}`;
   els.formErrors.classList.add('hidden');
   els.formErrors.innerHTML = '';
 
@@ -331,7 +431,7 @@ async function openFormModal(row = null) {
   }
 
   const inputCls =
-    'w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition';
+    'w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition';
 
   els.formFields.innerHTML = config.fields
     .map((field) => {
