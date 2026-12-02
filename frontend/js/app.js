@@ -236,7 +236,7 @@ async function renderDashboard() {
             Ver todas →
           </button>
         </div>
-        <div class="hidden lg:block overflow-x-auto">
+        <div class="hidden md:block overflow-x-auto">
           <table class="w-full text-sm text-left">
             <thead class="bg-neutral-50 text-[11px] font-semibold uppercase tracking-wider text-neutral-500 border-b border-neutral-200">
               <tr>
@@ -252,7 +252,7 @@ async function renderDashboard() {
             </tbody>
           </table>
         </div>
-        <div class="lg:hidden grid grid-cols-1 md:grid-cols-2 gap-3 p-3 sm:p-4">
+        <div class="md:hidden grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 sm:p-4">
           ${recentMobileCards || '<p class="col-span-full px-4 py-8 text-center text-sm text-neutral-500">Sin calificaciones registradas</p>'}
         </div>
       </div>`;
@@ -402,7 +402,7 @@ function renderTable() {
         <span>Mostrando <strong class="text-neutral-900">${filtered.length}</strong> de <strong class="text-neutral-900">${state.rows.length}</strong> registros</span>
       </div>
 
-      <div class="hidden lg:block bg-white border border-neutral-200 rounded-2xl overflow-hidden">
+      <div class="hidden md:block bg-white border border-neutral-200 rounded-2xl overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
             <thead class="bg-neutral-50 text-[11px] font-semibold uppercase tracking-wider text-neutral-500 border-b border-neutral-200">
@@ -413,7 +413,7 @@ function renderTable() {
         </div>
       </div>
 
-      <div class="lg:hidden grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div class="md:hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
         ${mobileCards}
       </div>
     </div>`;
