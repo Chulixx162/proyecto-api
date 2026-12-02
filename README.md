@@ -77,5 +77,19 @@ docker compose logs -f db backend
 
 ## Evidencia de Ejecución y Persistencia
 
-1. **Consola + Navegador:** Al ejecutar `docker compose logs -f db backend` mientras se interactúa con `http://localhost:3000`, se visualizan los códigos `200`, `201` y `404` de cada operación.
+1. **Consola + Navegador:** Al ejecutar `docker compose logs -f db backend` mientras se interactúa con `http://localhost:3000`, se visualizan los códigos `200`, `201` y `404` de cada operación (ver registro guardado en [`capturas/05-logs-servidor.txt`](capturas/05-logs-servidor.txt)).
 2. **Persistencia verificada:** Todas las operaciones `POST`, `PUT`, `PATCH` y `DELETE` realizadas desde el frontend se persisten directamente en [`data/message.json`](data/message.json).
+
+### Capturas de Pantalla (`capturas/`)
+
+#### 1. Panel Principal (Escritorio)
+![Dashboard Escritorio](capturas/01-dashboard-escritorio.png)
+
+#### 2. Actualización de Estado con `PATCH` (`200 OK`)
+![Aprendices PATCH 200 OK](capturas/02-aprendices-patch-200.png)
+
+#### 3. Prueba Controlada de Error `404 Not Found`
+![Prueba Error 404](capturas/03-prueba-error-404.png)
+
+#### 4. Vista Móvil Responsive (`360x740`)
+![Vista Móvil Responsive](capturas/04-vista-movil-responsive.png)
