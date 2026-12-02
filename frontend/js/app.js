@@ -480,14 +480,22 @@ async function openFormModal(row = null) {
       }
 
       if (field.type === 'textarea') {
-        return `<div class="${fullClass}">${labelHtml}<textarea id="f-${field.name}" name="${field.name}" rows="3" class="${inputCls}" ${req}>${escapeHtml(val)}</textarea></div>`;
+        const maxLen = field.maxlength !== undefined ? `maxlength="${field.maxlength}"` : '';
+        return `<div class="${fullClass}">${labelHtml}<textarea id="f-${field.name}" name="${field.name}" rows="3" class="${inputCls}" ${maxLen} ${req}>${escapeHtml(val)}</textarea></div>`;
       }
 
+      const maxVal = typeof field.max === 'function' ? field.max() : field.max;
       const attrs = [
         field.min !== undefined ? `min="${field.min}"` : '',
-        field.max !== undefined ? `max="${field.max}"` : '',
+        maxVal !== undefined ? `max="${maxVal}"` : '',
         field.step !== undefined ? `step="${field.step}"` : '',
-      ].join(' ');
+        field.minlength !== undefined ? `minlength="${field.minlength}"` : '',
+        field.maxlength !== undefined ? `maxlength="${field.maxlength}"` : '',
+        field.pattern !== undefined ? `pattern="${escapeHtml(field.pattern)}"` : '',
+        field.title !== undefined ? `title="${escapeHtml(field.title)}"` : '',
+      ]
+        .filter(Boolean)
+        .join(' ');
 
       return `<div class="${fullClass}">${labelHtml}<input id="f-${field.name}" name="${field.name}" type="${field.type}" value="${escapeHtml(val)}" class="${inputCls}" ${attrs} ${req} /></div>`;
     })
@@ -624,15 +632,37 @@ els.entityForm.addEventListener('submit', async (e) => {
     }
   });
 
-  if (state.currentView === 'aprendices' && state.editingId === null) {
-    const doc = String(payload.documento || '').trim();
-    const duplicate = state.rows.some((r) => String(r.documento ?? '').trim() === doc);
-    if (duplicate) {
-      els.formErrors.innerHTML = `<strong>Documento duplicado:</strong> Ya existe un aprendiz registrado con el documento <code>${escapeHtml(doc)}</code>.`;
-      els.formErrors.classList.remove('hidden');
-      showToast('Documento duplicado: no se envió la petición.', 'error');
-      return;
+  const clientErrors = [];
+  config.fields.forEach((field) => {
+    const val = payload[field.name];
+    if (field.required && (val === '' || val === null || val === undefined)) {
+      clientErrors.push(`El campo "${field.label}" es obligatorio y no puede contener solo espacios.`);
     }
+    if (field.name === 'fechaNacimiento' && val) {
+      const today = new Date().toISOString().slice(0, 10);
+      if (val < '1920-01-01' || val > today) {
+        clientErrors.push('La fecha de nacimiento debe estar entre 1920-01-01 y la fecha actual.');
+      }
+    }
+  });
+
+  if (state.currentView === 'aprendices') {
+    const doc = String(payload.documento || '').trim();
+    const duplicate = state.rows.some(
+      (r) => Number(r.id) !== Number(state.editingId) && String(r.documento ?? '').trim() === doc
+    );
+    if (duplicate) {
+      clientErrors.push(`Documento duplicado: Ya existe un aprendiz registrado con el documento ${doc}.`);
+    }
+  }
+
+  if (clientErrors.length) {
+    els.formErrors.innerHTML = `<ul class="list-disc ml-5 space-y-0.5">${clientErrors
+      .map((errMsg) => `<li>${escapeHtml(errMsg)}</li>`)
+      .join('')}</ul>`;
+    els.formErrors.classList.remove('hidden');
+    showToast(clientErrors[0], 'error');
+    return;
   }
 
   els.btnSave.disabled = true;

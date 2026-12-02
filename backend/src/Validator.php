@@ -65,9 +65,15 @@ class Validator
         $estado = $this->bool($in, 'estado', true);
 
         if ($nombre === '') $errors[] = 'El nombre del programa es obligatorio.';
+        elseif (mb_strlen($nombre) > 150) $errors[] = 'El nombre del programa no debe superar los 150 caracteres.';
         if ($codigo === '') $errors[] = 'El código del programa es obligatorio.';
-        if ($nivel === '') $errors[] = 'El nivel del programa es obligatorio.';
-        if ($duracion <= 0) $errors[] = 'La duración debe ser un número entero mayor a 0.';
+        elseif (mb_strlen($codigo) > 20) $errors[] = 'El código del programa no debe superar los 20 caracteres.';
+        if (!in_array($nivel, ['Técnico', 'Tecnólogo', 'Especialización', 'Curso Corto'], true)) {
+            $errors[] = "El nivel debe ser 'Técnico', 'Tecnólogo', 'Especialización' o 'Curso Corto'.";
+        }
+        if ($duracion < 1 || $duracion > 120) {
+            $errors[] = 'La duración debe estar entre 1 y 120 meses.';
+        }
 
         if ($codigo !== '' && $this->existsValue('programas', 'codigo', $codigo, $ignoreId, true)) {
             $errors[] = "Ya existe un programa con el código '{$codigo}'.";
@@ -97,13 +103,39 @@ class Validator
         $ciudad = $this->str($in, 'ciudad');
         $estado = $this->str($in, 'estado') ?: 'Activo';
 
-        if ($documento === '') $errors[] = 'El documento es obligatorio.';
-        if ($nombres === '') $errors[] = 'Los nombres son obligatorios.';
-        if ($apellidos === '') $errors[] = 'Los apellidos son obligatorios.';
-        if (!filter_var($correo, FILTER_VALIDATE_EMAIL)) $errors[] = 'El correo electrónico no es válido.';
-        if ($telefono === '') $errors[] = 'El teléfono es obligatorio.';
-        if (!$this->isValidDate($fechaNacimiento)) $errors[] = 'La fecha de nacimiento debe tener formato YYYY-MM-DD.';
-        if ($ciudad === '') $errors[] = 'La ciudad es obligatoria.';
+        if ($documento === '') {
+            $errors[] = 'El documento es obligatorio.';
+        } elseif (!preg_match('/^[0-9]{5,15}$/', $documento)) {
+            $errors[] = 'El documento debe contener entre 5 y 15 dígitos numéricos.';
+        }
+        if ($nombres === '') {
+            $errors[] = 'Los nombres son obligatorios.';
+        } elseif (!preg_match('/^[\p{L}\s.\'-]{2,100}$/u', $nombres)) {
+            $errors[] = 'Los nombres deben tener entre 2 y 100 caracteres y contener solo letras.';
+        }
+        if ($apellidos === '') {
+            $errors[] = 'Los apellidos son obligatorios.';
+        } elseif (!preg_match('/^[\p{L}\s.\'-]{2,100}$/u', $apellidos)) {
+            $errors[] = 'Los apellidos deben tener entre 2 y 100 caracteres y contener solo letras.';
+        }
+        if (mb_strlen($correo) > 120 || !filter_var($correo, FILTER_VALIDATE_EMAIL)) {
+            $errors[] = 'El correo electrónico no es válido o supera los 120 caracteres.';
+        }
+        if ($telefono === '') {
+            $errors[] = 'El teléfono es obligatorio.';
+        } elseif (!preg_match('/^[0-9]{7,15}$/', $telefono)) {
+            $errors[] = 'El teléfono debe contener entre 7 y 15 dígitos numéricos.';
+        }
+        if (!$this->isValidDate($fechaNacimiento)) {
+            $errors[] = 'La fecha de nacimiento debe tener formato YYYY-MM-DD.';
+        } elseif ($fechaNacimiento < '1920-01-01' || $fechaNacimiento > date('Y-m-d')) {
+            $errors[] = 'La fecha de nacimiento debe estar entre 1920-01-01 y la fecha actual.';
+        }
+        if ($ciudad === '') {
+            $errors[] = 'La ciudad es obligatoria.';
+        } elseif (!preg_match('/^[\p{L}\s.\'-]{2,100}$/u', $ciudad)) {
+            $errors[] = 'La ciudad debe tener entre 2 y 100 caracteres y contener solo letras.';
+        }
         if (!in_array($estado, ['Activo', 'Inactivo'], true)) {
             $errors[] = "El estado debe ser 'Activo' o 'Inactivo'.";
         }
@@ -140,11 +172,29 @@ class Validator
         $especialidad = $this->str($in, 'especialidad');
         $estado = $this->bool($in, 'estado', true);
 
-        if ($documento === '') $errors[] = 'El documento es obligatorio.';
-        if ($nombres === '') $errors[] = 'Los nombres son obligatorios.';
-        if ($apellidos === '') $errors[] = 'Los apellidos son obligatorios.';
-        if (!filter_var($correo, FILTER_VALIDATE_EMAIL)) $errors[] = 'El correo electrónico no es válido.';
-        if ($especialidad === '') $errors[] = 'La especialidad es obligatoria.';
+        if ($documento === '') {
+            $errors[] = 'El documento es obligatorio.';
+        } elseif (!preg_match('/^[0-9]{5,15}$/', $documento)) {
+            $errors[] = 'El documento debe contener entre 5 y 15 dígitos numéricos.';
+        }
+        if ($nombres === '') {
+            $errors[] = 'Los nombres son obligatorios.';
+        } elseif (!preg_match('/^[\p{L}\s.\'-]{2,100}$/u', $nombres)) {
+            $errors[] = 'Los nombres deben tener entre 2 y 100 caracteres y contener solo letras.';
+        }
+        if ($apellidos === '') {
+            $errors[] = 'Los apellidos son obligatorios.';
+        } elseif (!preg_match('/^[\p{L}\s.\'-]{2,100}$/u', $apellidos)) {
+            $errors[] = 'Los apellidos deben tener entre 2 y 100 caracteres y contener solo letras.';
+        }
+        if (mb_strlen($correo) > 120 || !filter_var($correo, FILTER_VALIDATE_EMAIL)) {
+            $errors[] = 'El correo electrónico no es válido o supera los 120 caracteres.';
+        }
+        if ($especialidad === '') {
+            $errors[] = 'La especialidad es obligatoria.';
+        } elseif (!preg_match('/^[\p{L}\s.,\'-]{2,100}$/u', $especialidad)) {
+            $errors[] = 'La especialidad debe tener entre 2 y 100 caracteres y contener solo letras.';
+        }
 
         if ($documento !== '' && $this->existsValue('instructores', 'documento', $documento, $ignoreId)) {
             $errors[] = "Ya existe un instructor con el documento '{$documento}'.";
@@ -176,8 +226,10 @@ class Validator
         $estado = $this->str($in, 'estado') ?: 'Disponible';
 
         if ($nombre === '') $errors[] = 'El nombre del curso es obligatorio.';
+        elseif (mb_strlen($nombre) > 150) $errors[] = 'El nombre del curso no debe superar los 150 caracteres.';
         if ($descripcion === '') $errors[] = 'La descripción es obligatoria.';
-        if ($horas <= 0) $errors[] = 'Las horas deben ser un número mayor a 0.';
+        elseif (mb_strlen($descripcion) > 500) $errors[] = 'La descripción no debe superar los 500 caracteres.';
+        if ($horas < 1 || $horas > 5000) $errors[] = 'Las horas deben estar entre 1 y 5000.';
         if ($instructorId <= 0 || $this->db->getById('instructores', $instructorId) === null) {
             $errors[] = 'El instructor seleccionado no existe.';
         }
@@ -262,6 +314,8 @@ class Validator
         }
         if ($observacion === '') {
             $errors[] = 'La observación es obligatoria.';
+        } elseif (mb_strlen($observacion) > 500) {
+            $errors[] = 'La observación no debe superar los 500 caracteres.';
         }
         if (!$this->isValidDate($fecha)) {
             $errors[] = 'La fecha debe tener formato YYYY-MM-DD.';

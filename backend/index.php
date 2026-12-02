@@ -7,8 +7,12 @@ require_once __DIR__ . '/src/DbClient.php';
 require_once __DIR__ . '/src/Validator.php';
 require_once __DIR__ . '/src/Enricher.php';
 
-// CORS headers
-header('Access-Control-Allow-Origin: *');
+// Seguridad y CORS headers
+header_remove('X-Powered-By');
+header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: DENY');
+header('Referrer-Policy: no-referrer');
+header('Access-Control-Allow-Origin: http://localhost:3000');
 header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 
@@ -158,9 +162,12 @@ switch ($method) {
 
 function readJsonBody(): array
 {
-    $raw = file_get_contents('php://input');
+    $raw = file_get_contents('php://input', false, null, 0, 65537);
     if ($raw === false || trim($raw) === '') {
         Response::error('El cuerpo de la petición no puede estar vacío.', 400);
+    }
+    if (strlen($raw) > 65536) {
+        Response::error('El cuerpo de la petición supera el límite permitido (64 KB).', 413);
     }
     $decoded = json_decode($raw, true);
     if (!is_array($decoded)) {
