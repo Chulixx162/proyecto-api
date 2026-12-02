@@ -20,6 +20,8 @@ const els = {
   btnNew: document.getElementById('btn-new'),
   contentArea: document.getElementById('content-area'),
   apiStatus: document.getElementById('api-status'),
+  httpMonitor: document.getElementById('http-monitor'),
+  btnTest404: document.getElementById('btn-test-404'),
   formModal: document.getElementById('form-modal'),
   modalTitle: document.getElementById('modal-title'),
   entityForm: document.getElementById('entity-form'),
@@ -46,6 +48,30 @@ function toggleSidebar(open) {
   els.sidebarBackdrop.classList.toggle('hidden', !open);
   document.body.classList.toggle('overflow-hidden', open);
 }
+
+function formatHttpStatus(status, statusText = '') {
+  const labels = {
+    200: '200 OK',
+    201: '201 Created',
+    204: '204 No Content',
+    400: '400 Bad Request',
+    404: '404 Not Found',
+    409: '409 Conflict',
+    422: '422 Unprocessable Entity',
+  };
+  return labels[status] || `${status} ${statusText}`.trim();
+}
+
+Api.onResponse(({ method, endpoint, status, statusText, ok }) => {
+  if (!els.httpMonitor) return;
+  const label = formatHttpStatus(status, statusText);
+  const badgeCls = ok
+    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+    : 'bg-rose-50 text-rose-700 border-rose-200';
+  els.httpMonitor.innerHTML = `
+    <span class="truncate font-mono text-[10px] text-neutral-600">${escapeHtml(method)} ${escapeHtml(endpoint)}</span>
+    <span class="shrink-0 px-1.5 py-0.5 rounded-md border text-[10px] font-semibold ${badgeCls}">${escapeHtml(label)}</span>`;
+});
 
 function showToast(message, type = 'success') {
   const isErr = type === 'error';
@@ -292,16 +318,24 @@ function renderTable() {
     .map((c) => `<th class="px-4 py-3 whitespace-nowrap">${escapeHtml(c.label)}</th>`)
     .join('');
 
+  const isAprendices = state.currentView === 'aprendices';
+
   const body = filtered
     .map((row) => {
       const cells = config.columns
         .map((c) => `<td class="px-4 py-3.5 text-neutral-700">${formatCell(row[c.key], c)}</td>`)
         .join('');
+      const toggleBtn = isAprendices
+        ? `<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-200 bg-white hover:bg-neutral-100 text-neutral-700 text-xs font-medium transition cursor-pointer" data-toggle-status="${row.id}" title="Alternar estado Activo/Inactivo (PATCH)">
+            <i class="bi bi-arrow-repeat"></i> ${row.estado === 'Activo' ? 'Desactivar' : 'Activar'}
+          </button>`
+        : '';
       return `
         <tr class="hover:bg-neutral-50 transition-colors">
           ${cells}
           <td class="px-4 py-3.5 whitespace-nowrap">
             <div class="flex items-center gap-1.5">
+              ${toggleBtn}
               <button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-200 bg-white hover:bg-neutral-100 text-neutral-700 text-xs font-medium transition cursor-pointer" data-edit="${row.id}">
                 <i class="bi bi-pencil"></i> Editar
               </button>
@@ -333,6 +367,12 @@ function renderTable() {
         )
         .join('');
 
+      const mobileToggleBtn = isAprendices
+        ? `<button class="col-span-2 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-neutral-200 bg-neutral-50 hover:bg-neutral-100 text-neutral-700 text-xs font-medium transition cursor-pointer" data-toggle-status="${row.id}">
+            <i class="bi bi-arrow-repeat"></i> ${row.estado === 'Activo' ? 'Cambiar a Inactivo' : 'Cambiar a Activo'}
+          </button>`
+        : '';
+
       return `
         <article class="bg-white border border-neutral-200 rounded-2xl p-4 space-y-3">
           <div class="flex items-start justify-between gap-3">
@@ -344,6 +384,7 @@ function renderTable() {
           </div>
           ${metaHtml ? `<dl class="grid grid-cols-1 min-[420px]:grid-cols-2 gap-2.5 pt-2.5 border-t border-neutral-100">${metaHtml}</dl>` : ''}
           <div class="grid grid-cols-2 gap-2 pt-2.5 border-t border-neutral-100">
+            ${mobileToggleBtn}
             <button class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-700 text-xs font-medium transition cursor-pointer" data-edit="${row.id}">
               <i class="bi bi-pencil"></i> Editar
             </button>
@@ -516,10 +557,27 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-els.contentArea.addEventListener('click', (e) => {
+els.contentArea.addEventListener('click', async (e) => {
   const jumpBtn = e.target.closest('[data-jump]');
   if (jumpBtn) {
     loadView(jumpBtn.dataset.jump);
+    return;
+  }
+  const toggleBtn = e.target.closest('[data-toggle-status]');
+  if (toggleBtn) {
+    const id = Number(toggleBtn.dataset.toggleStatus);
+    const row = state.rows.find((r) => Number(r.id) === id);
+    if (!row) return;
+    const nextEstado = row.estado === 'Activo' ? 'Inactivo' : 'Activo';
+    toggleBtn.disabled = true;
+    try {
+      await Api.patch(state.currentView, id, { estado: nextEstado });
+      showToast(`Estado actualizado a ${nextEstado} (200 OK).`);
+      await loadView(state.currentView);
+    } catch (err) {
+      showToast(`${err.message} (${formatHttpStatus(err.status)})`, 'error');
+      toggleBtn.disabled = false;
+    }
     return;
   }
   const editBtn = e.target.closest('[data-edit]');
@@ -534,6 +592,20 @@ els.contentArea.addEventListener('click', (e) => {
     openDeleteModal(Number(delBtn.dataset.delete));
   }
 });
+
+if (els.btnTest404) {
+  els.btnTest404.addEventListener('click', async () => {
+    els.btnTest404.disabled = true;
+    try {
+      await Api.get('aprendices', 999999);
+    } catch (err) {
+      const code = formatHttpStatus(err.status || 404);
+      showToast(`Prueba controlada ${code}: ${err.message}`, 'error');
+    } finally {
+      els.btnTest404.disabled = false;
+    }
+  });
+}
 
 els.entityForm.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -552,16 +624,27 @@ els.entityForm.addEventListener('submit', async (e) => {
     }
   });
 
+  if (state.currentView === 'aprendices' && state.editingId === null) {
+    const doc = String(payload.documento || '').trim();
+    const duplicate = state.rows.some((r) => String(r.documento ?? '').trim() === doc);
+    if (duplicate) {
+      els.formErrors.innerHTML = `<strong>Documento duplicado:</strong> Ya existe un aprendiz registrado con el documento <code>${escapeHtml(doc)}</code>.`;
+      els.formErrors.classList.remove('hidden');
+      showToast('Documento duplicado: no se envió la petición.', 'error');
+      return;
+    }
+  }
+
   els.btnSave.disabled = true;
   els.btnSave.querySelector('span').textContent = 'Guardando...';
 
   try {
     if (state.editingId !== null) {
       await Api.update(state.currentView, state.editingId, payload);
-      showToast(`${config.singular} actualizado correctamente.`);
+      showToast(`${config.singular} actualizado correctamente (200 OK).`);
     } else {
       await Api.create(state.currentView, payload);
-      showToast(`${config.singular} creado correctamente.`);
+      showToast(`${config.singular} creado correctamente (201 Created).`);
     }
     closeFormModal();
     await loadView(state.currentView);
@@ -569,7 +652,8 @@ els.entityForm.addEventListener('submit', async (e) => {
     const list = err.details?.length
       ? `<ul class="list-disc ml-5 mt-1 space-y-0.5">${err.details.map((d) => `<li>${escapeHtml(d)}</li>`).join('')}</ul>`
       : '';
-    els.formErrors.innerHTML = `<strong>${escapeHtml(err.message)}</strong>${list}`;
+    const statusLabel = err.status ? ` (${formatHttpStatus(err.status)})` : '';
+    els.formErrors.innerHTML = `<strong>${escapeHtml(err.message)}${escapeHtml(statusLabel)}</strong>${list}`;
     els.formErrors.classList.remove('hidden');
   } finally {
     els.btnSave.disabled = false;
@@ -583,11 +667,11 @@ els.btnConfirmDelete.addEventListener('click', async () => {
   els.btnConfirmDelete.querySelector('span').textContent = 'Eliminando...';
   try {
     await Api.remove(state.currentView, state.deletingId);
-    showToast('Registro eliminado correctamente.');
+    showToast('Registro eliminado correctamente (200 OK).');
     closeDeleteModal();
     await loadView(state.currentView);
   } catch (err) {
-    showToast(err.message, 'error');
+    showToast(`${err.message} (${formatHttpStatus(err.status)})`, 'error');
     closeDeleteModal();
   } finally {
     els.btnConfirmDelete.disabled = false;
