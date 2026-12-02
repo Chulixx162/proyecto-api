@@ -1,0 +1,328 @@
+<?php
+
+declare(strict_types=1);
+
+class Validator
+{
+    private DbClient $db;
+
+    public function __construct(DbClient $db)
+    {
+        $this->db = $db;
+    }
+
+    /**
+     * Valida y normaliza el payload según el recurso.
+     * Retorna ['errors' => array, 'data' => array].
+     */
+    public function validateAndSanitize(string $resource, array $input, ?int $ignoreId = null): array
+    {
+        return match ($resource) {
+            'programas'      => $this->validatePrograma($input, $ignoreId),
+            'aprendices'     => $this->validateAprendiz($input, $ignoreId),
+            'instructores'   => $this->validateInstructor($input, $ignoreId),
+            'cursos'         => $this->validateCurso($input),
+            'matriculas'     => $this->validateMatricula($input, $ignoreId),
+            'calificaciones' => $this->validateCalificacion($input),
+            default          => ['errors' => ['Recurso no soportado.'], 'data' => []],
+        };
+    }
+
+    /**
+     * Verifica si un registro puede eliminarse sin dejar referencias huérfanas.
+     */
+    public function canDelete(string $resource, int $id): ?string
+    {
+        $dependencies = [
+            'instructores' => ['table' => 'cursos', 'fk' => 'instructorId', 'label' => 'cursos asignados'],
+            'aprendices'   => ['table' => 'matriculas', 'fk' => 'aprendizId', 'label' => 'matrículas registradas'],
+            'cursos'       => ['table' => 'matriculas', 'fk' => 'cursoId', 'label' => 'matrículas registradas'],
+            'matriculas'   => ['table' => 'calificaciones', 'fk' => 'matriculaId', 'label' => 'calificaciones asociadas'],
+        ];
+
+        if (!isset($dependencies[$resource])) {
+            return null;
+        }
+
+        $dep = $dependencies[$resource];
+        $rows = $this->db->getAll($dep['table']);
+        foreach ($rows as $row) {
+            if ((int) ($row[$dep['fk']] ?? 0) === $id) {
+                return "No se puede eliminar porque tiene {$dep['label']}.";
+            }
+        }
+
+        return null;
+    }
+
+    private function validatePrograma(array $in, ?int $ignoreId): array
+    {
+        $errors = [];
+        $nombre = $this->str($in, 'nombre');
+        $codigo = strtoupper($this->str($in, 'codigo'));
+        $nivel = $this->str($in, 'nivel');
+        $duracion = $this->int($in, 'duracion');
+        $estado = $this->bool($in, 'estado', true);
+
+        if ($nombre === '') $errors[] = 'El nombre del programa es obligatorio.';
+        if ($codigo === '') $errors[] = 'El código del programa es obligatorio.';
+        if ($nivel === '') $errors[] = 'El nivel del programa es obligatorio.';
+        if ($duracion <= 0) $errors[] = 'La duración debe ser un número entero mayor a 0.';
+
+        if ($codigo !== '' && $this->existsValue('programas', 'codigo', $codigo, $ignoreId, true)) {
+            $errors[] = "Ya existe un programa con el código '{$codigo}'.";
+        }
+
+        return [
+            'errors' => $errors,
+            'data'   => [
+                'nombre'   => $nombre,
+                'codigo'   => $codigo,
+                'nivel'    => $nivel,
+                'duracion' => $duracion,
+                'estado'   => $estado,
+            ],
+        ];
+    }
+
+    private function validateAprendiz(array $in, ?int $ignoreId): array
+    {
+        $errors = [];
+        $documento = $this->str($in, 'documento');
+        $nombres = $this->str($in, 'nombres');
+        $apellidos = $this->str($in, 'apellidos');
+        $correo = strtolower($this->str($in, 'correo'));
+        $telefono = $this->str($in, 'telefono');
+        $fechaNacimiento = $this->str($in, 'fechaNacimiento');
+        $ciudad = $this->str($in, 'ciudad');
+        $estado = $this->str($in, 'estado') ?: 'Activo';
+
+        if ($documento === '') $errors[] = 'El documento es obligatorio.';
+        if ($nombres === '') $errors[] = 'Los nombres son obligatorios.';
+        if ($apellidos === '') $errors[] = 'Los apellidos son obligatorios.';
+        if (!filter_var($correo, FILTER_VALIDATE_EMAIL)) $errors[] = 'El correo electrónico no es válido.';
+        if ($telefono === '') $errors[] = 'El teléfono es obligatorio.';
+        if (!$this->isValidDate($fechaNacimiento)) $errors[] = 'La fecha de nacimiento debe tener formato YYYY-MM-DD.';
+        if ($ciudad === '') $errors[] = 'La ciudad es obligatoria.';
+        if (!in_array($estado, ['Activo', 'Inactivo'], true)) {
+            $errors[] = "El estado debe ser 'Activo' o 'Inactivo'.";
+        }
+
+        if ($documento !== '' && $this->existsValue('aprendices', 'documento', $documento, $ignoreId)) {
+            $errors[] = "Ya existe un aprendiz con el documento '{$documento}'.";
+        }
+        if ($correo !== '' && $this->existsValue('aprendices', 'correo', $correo, $ignoreId, true)) {
+            $errors[] = "Ya existe un aprendiz con el correo '{$correo}'.";
+        }
+
+        return [
+            'errors' => $errors,
+            'data'   => [
+                'documento'       => $documento,
+                'nombres'         => $nombres,
+                'apellidos'       => $apellidos,
+                'correo'          => $correo,
+                'telefono'        => $telefono,
+                'fechaNacimiento' => $fechaNacimiento,
+                'ciudad'          => $ciudad,
+                'estado'          => $estado,
+            ],
+        ];
+    }
+
+    private function validateInstructor(array $in, ?int $ignoreId): array
+    {
+        $errors = [];
+        $documento = $this->str($in, 'documento');
+        $nombres = $this->str($in, 'nombres');
+        $apellidos = $this->str($in, 'apellidos');
+        $correo = strtolower($this->str($in, 'correo'));
+        $especialidad = $this->str($in, 'especialidad');
+        $estado = $this->bool($in, 'estado', true);
+
+        if ($documento === '') $errors[] = 'El documento es obligatorio.';
+        if ($nombres === '') $errors[] = 'Los nombres son obligatorios.';
+        if ($apellidos === '') $errors[] = 'Los apellidos son obligatorios.';
+        if (!filter_var($correo, FILTER_VALIDATE_EMAIL)) $errors[] = 'El correo electrónico no es válido.';
+        if ($especialidad === '') $errors[] = 'La especialidad es obligatoria.';
+
+        if ($documento !== '' && $this->existsValue('instructores', 'documento', $documento, $ignoreId)) {
+            $errors[] = "Ya existe un instructor con el documento '{$documento}'.";
+        }
+        if ($correo !== '' && $this->existsValue('instructores', 'correo', $correo, $ignoreId, true)) {
+            $errors[] = "Ya existe un instructor con el correo '{$correo}'.";
+        }
+
+        return [
+            'errors' => $errors,
+            'data'   => [
+                'documento'    => $documento,
+                'nombres'      => $nombres,
+                'apellidos'    => $apellidos,
+                'correo'       => $correo,
+                'especialidad' => $especialidad,
+                'estado'       => $estado,
+            ],
+        ];
+    }
+
+    private function validateCurso(array $in): array
+    {
+        $errors = [];
+        $nombre = $this->str($in, 'nombre');
+        $descripcion = $this->str($in, 'descripcion');
+        $horas = $this->int($in, 'horas');
+        $instructorId = $this->int($in, 'instructorId');
+        $estado = $this->str($in, 'estado') ?: 'Disponible';
+
+        if ($nombre === '') $errors[] = 'El nombre del curso es obligatorio.';
+        if ($descripcion === '') $errors[] = 'La descripción es obligatoria.';
+        if ($horas <= 0) $errors[] = 'Las horas deben ser un número mayor a 0.';
+        if ($instructorId <= 0 || $this->db->getById('instructores', $instructorId) === null) {
+            $errors[] = 'El instructor seleccionado no existe.';
+        }
+        if (!in_array($estado, ['Disponible', 'En curso', 'Finalizado', 'Inactivo'], true)) {
+            $errors[] = "El estado debe ser 'Disponible', 'En curso', 'Finalizado' o 'Inactivo'.";
+        }
+
+        return [
+            'errors' => $errors,
+            'data'   => [
+                'nombre'       => $nombre,
+                'descripcion'  => $descripcion,
+                'horas'        => $horas,
+                'instructorId' => $instructorId,
+                'estado'       => $estado,
+            ],
+        ];
+    }
+
+    private function validateMatricula(array $in, ?int $ignoreId): array
+    {
+        $errors = [];
+        $aprendizId = $this->int($in, 'aprendizId');
+        $cursoId = $this->int($in, 'cursoId');
+        $fechaMatricula = $this->str($in, 'fechaMatricula') ?: date('Y-m-d');
+        $estado = $this->str($in, 'estado') ?: 'Matriculado';
+
+        if ($aprendizId <= 0 || $this->db->getById('aprendices', $aprendizId) === null) {
+            $errors[] = 'El aprendiz seleccionado no existe.';
+        }
+        if ($cursoId <= 0 || $this->db->getById('cursos', $cursoId) === null) {
+            $errors[] = 'El curso seleccionado no existe.';
+        }
+        if (!$this->isValidDate($fechaMatricula)) {
+            $errors[] = 'La fecha de matrícula debe tener formato YYYY-MM-DD.';
+        }
+        if (!in_array($estado, ['Matriculado', 'Retirado', 'Finalizado'], true)) {
+            $errors[] = "El estado debe ser 'Matriculado', 'Retirado' o 'Finalizado'.";
+        }
+
+        if ($aprendizId > 0 && $cursoId > 0 && $estado === 'Matriculado') {
+            foreach ($this->db->getAll('matriculas') as $row) {
+                if ((int) ($row['id'] ?? 0) === $ignoreId) {
+                    continue;
+                }
+                if (
+                    (int) ($row['aprendizId'] ?? 0) === $aprendizId &&
+                    (int) ($row['cursoId'] ?? 0) === $cursoId &&
+                    ($row['estado'] ?? '') === 'Matriculado'
+                ) {
+                    $errors[] = 'El aprendiz ya tiene una matrícula activa en este curso.';
+                    break;
+                }
+            }
+        }
+
+        return [
+            'errors' => $errors,
+            'data'   => [
+                'aprendizId'     => $aprendizId,
+                'cursoId'        => $cursoId,
+                'fechaMatricula' => $fechaMatricula,
+                'estado'         => $estado,
+            ],
+        ];
+    }
+
+    private function validateCalificacion(array $in): array
+    {
+        $errors = [];
+        $matriculaId = $this->int($in, 'matriculaId');
+        $notaRaw = $in['nota'] ?? null;
+        $nota = is_numeric($notaRaw) ? round((float) $notaRaw, 2) : -1.0;
+        $observacion = $this->str($in, 'observacion');
+        $fecha = $this->str($in, 'fecha') ?: date('Y-m-d');
+
+        if ($matriculaId <= 0 || $this->db->getById('matriculas', $matriculaId) === null) {
+            $errors[] = 'La matrícula seleccionada no existe.';
+        }
+        if (!is_numeric($notaRaw) || $nota < 0.0 || $nota > 5.0) {
+            $errors[] = 'La nota debe estar entre 0.0 y 5.0.';
+        }
+        if ($observacion === '') {
+            $errors[] = 'La observación es obligatoria.';
+        }
+        if (!$this->isValidDate($fecha)) {
+            $errors[] = 'La fecha debe tener formato YYYY-MM-DD.';
+        }
+
+        return [
+            'errors' => $errors,
+            'data'   => [
+                'matriculaId' => $matriculaId,
+                'nota'        => $nota,
+                'observacion' => $observacion,
+                'fecha'       => $fecha,
+            ],
+        ];
+    }
+
+    private function existsValue(string $resource, string $field, string $value, ?int $ignoreId, bool $caseInsensitive = false): bool
+    {
+        $needle = $caseInsensitive ? mb_strtolower($value) : $value;
+        foreach ($this->db->getAll($resource) as $row) {
+            if ((int) ($row['id'] ?? 0) === $ignoreId) {
+                continue;
+            }
+            $current = (string) ($row[$field] ?? '');
+            if ($caseInsensitive) {
+                $current = mb_strtolower($current);
+            }
+            if ($current === $needle) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private function str(array $in, string $key): string
+    {
+        return isset($in[$key]) ? trim((string) $in[$key]) : '';
+    }
+
+    private function int(array $in, string $key): int
+    {
+        return isset($in[$key]) && is_numeric($in[$key]) ? (int) $in[$key] : 0;
+    }
+
+    private function bool(array $in, string $key, bool $default = false): bool
+    {
+        if (!array_key_exists($key, $in)) {
+            return $default;
+        }
+        if (is_bool($in[$key])) {
+            return $in[$key];
+        }
+        return filter_var($in[$key], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? $default;
+    }
+
+    private function isValidDate(string $date): bool
+    {
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+            return false;
+        }
+        [$y, $m, $d] = array_map('intval', explode('-', $date));
+        return checkdate($m, $d, $y);
+    }
+}

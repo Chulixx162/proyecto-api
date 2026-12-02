@@ -1,0 +1,39 @@
+services:
+  db:
+    build: ./db
+    container_name: proyecto-api-db
+    volumes:
+      - ./message.json:/data/message.json
+    expose:
+      - "3000"
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    container_name: proyecto-api-backend
+    ports:
+      - "8080:80"
+    environment:
+      - DB_URL=http://db:3000
+    depends_on:
+      - db
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: proyecto-api-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - app-network
+    restart: unless-stopped
+
+networks:
+  app-network:
+    driver: bridge
