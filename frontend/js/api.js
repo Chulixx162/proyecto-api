@@ -8,8 +8,12 @@ class ApiError extends Error {
   }
 }
 
+let responseObserver = null;
+
 async function apiRequest(endpoint, options = {}) {
-  const url = `${API_BASE}/${endpoint.replace(/^\/+/, '')}`;
+  const cleanEndpoint = endpoint.replace(/^\/+/, '');
+  const url = `${API_BASE}/${cleanEndpoint}`;
+  const method = (options.method || 'GET').toUpperCase();
   const config = {
     headers: { 'Content-Type': 'application/json' },
     ...options,
@@ -17,6 +21,16 @@ async function apiRequest(endpoint, options = {}) {
 
   const response = await fetch(url, config);
   const data = await response.json().catch(() => ({}));
+
+  if (typeof responseObserver === 'function') {
+    responseObserver({
+      method,
+      endpoint: `/${cleanEndpoint}`,
+      status: response.status,
+      statusText: response.statusText,
+      ok: response.ok,
+    });
+  }
 
   if (!response.ok) {
     throw new ApiError(
@@ -30,6 +44,9 @@ async function apiRequest(endpoint, options = {}) {
 }
 
 const Api = {
+  onResponse: (fn) => {
+    responseObserver = fn;
+  },
   health: () => apiRequest('health'),
   list: (resource) => apiRequest(resource),
   get: (resource, id) => apiRequest(`${resource}/${id}`),
@@ -37,6 +54,8 @@ const Api = {
     apiRequest(resource, { method: 'POST', body: JSON.stringify(payload) }),
   update: (resource, id, payload) =>
     apiRequest(`${resource}/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
+  patch: (resource, id, payload) =>
+    apiRequest(`${resource}/${id}`, { method: 'PATCH', body: JSON.stringify(payload) }),
   remove: (resource, id) =>
     apiRequest(`${resource}/${id}`, { method: 'DELETE' }),
 };
