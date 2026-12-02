@@ -1,0 +1,60 @@
+﻿proyecto-api-db       | [0mGET /matriculas [32m200[0m 8.582 ms - 499[0m
+proyecto-api-db       | [0mGET /cursos [32m200[0m 2.745 ms - 592[0m
+proyecto-api-backend  | 127.0.0.1 - - [02/Dec/2026:20:18:21 +0000] "OPTIONS * HTTP/1.0" 200 126 "-" "Apache/2.4.71 (Debian) PHP/8.3.37 (internal dummy connection)"
+proyecto-api-db       | [0mGET /aprendices [32m200[0m 5.736 ms - 1086[0m
+proyecto-api-db       | [0mGET /cursos [32m200[0m 2.971 ms - 592[0m
+proyecto-api-db       | [0mGET /aprendices [32m200[0m 6.399 ms - 1086[0m
+proyecto-api-backend  | 172.25.0.1 - - [02/Dec/2026:20:18:33 +0000] "OPTIONS /api/aprendices HTTP/1.1" 204 339 "http://localhost:3000/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+proyecto-api-db       | [0mGET /aprendices/1 [32m200[0m 6.098 ms - 245[0m
+proyecto-api-db       | [0mGET /aprendices [32m200[0m 4.496 ms - 1086[0m
+proyecto-api-db       | [0mGET /aprendices [32m200[0m 3.660 ms - 1086[0m
+proyecto-api-backend  | 172.25.0.1 - - [02/Dec/2026:20:18:33 +0000] "GET /api/aprendices HTTP/1.1" 200 1243 "http://localhost:3000/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+proyecto-api-db       | [0mPATCH /aprendices/1 [32m200[0m 4.531 ms - 247[0m
+proyecto-api-db       | [0mGET /aprendices [32m200[0m 2.837 ms - 1088[0m
+proyecto-api-backend  | 172.25.0.1 - - [02/Dec/2026:20:19:00 +0000] "OPTIONS /api/aprendices/1 HTTP/1.1" 204 339 "http://localhost:3000/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+proyecto-api-db       | [0mGET /aprendices/1 [32m200[0m 3.915 ms - 247[0m
+proyecto-api-backend  | 172.25.0.1 - - [02/Dec/2026:20:19:00 +0000] "PATCH /api/aprendices/1 HTTP/1.1" 200 608 "http://localhost:3000/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+proyecto-api-db       | [0mGET /aprendices [32m200[0m 5.174 ms - 1088[0m
+proyecto-api-backend  | 172.25.0.1 - - [02/Dec/2026:20:19:01 +0000] "OPTIONS /api/aprendices HTTP/1.1" 204 338 "http://localhost:3000/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+proyecto-api-db       | [0mGET /aprendices [32m200[0m 2.857 ms - 1088[0m
+proyecto-api-backend  | 172.25.0.1 - - [02/Dec/2026:20:19:01 +0000] "GET /api/aprendices HTTP/1.1" 200 1245 "http://localhost:3000/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+proyecto-api-db       | [0mPATCH /aprendices/1 [32m200[0m 3.997 ms - 245[0m
+proyecto-api-backend  | 172.25.0.1 - - [02/Dec/2026:20:19:30 +0000] "OPTIONS /api/aprendices/1 HTTP/1.1" 204 339 "http://localhost:3000/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+proyecto-api-backend  | 172.25.0.1 - - [02/Dec/2026:20:19:30 +0000] "PATCH /api/aprendices/1 HTTP/1.1" 200 606 "http://localhost:3000/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+proyecto-api-backend  | 172.25.0.1 - - [02/Dec/2026:20:19:30 +0000] "OPTIONS /api/aprendices HTTP/1.1" 204 338 "http://localhost:3000/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+proyecto-api-db       | [0mGET /aprendices [32m200[0m 3.508 ms - 1086[0m
+proyecto-api-backend  | 172.25.0.1 - - [02/Dec/2026:20:19:30 +0000] "GET /api/aprendices HTTP/1.1" 200 1243 "http://localhost:3000/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+proyecto-api-db       | [0mGET /aprendices/999999 [33m404[0m 3.373 ms - 2[0m
+proyecto-api-backend  | 172.25.0.1 - - [02/Dec/2026:20:19:32 +0000] "OPTIONS /api/aprendices/999999 HTTP/1.1" 204 338 "http://localhost:3000/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+proyecto-api-backend  | 172.25.0.1 - - [02/Dec/2026:20:19:32 +0000] "GET /api/aprendices/999999 HTTP/1.1" 404 439 "http://localhost:3000/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+proyecto-api-backend  | 172.25.0.1 - - [02/Dec/2026:20:19:48 +0000] "OPTIONS /api/health HTTP/1.1" 204 339 "http://localhost:3000/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+proyecto-api-backend  | 172.25.0.1 - - [02/Dec/2026:20:19:48 +0000] "OPTIONS /api/programas HTTP/1.1" 204 339 "http://localhost:3000/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+proyecto-api-backend  | 172.25.0.1 - - [02/Dec/2026:20:19:48 +0000] "OPTIONS /api/aprendices HTTP/1.1" 204 339 "http://localhost:3000/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+proyecto-api-backend  | 172.25.0.1 - - [02/Dec/2026:20:19:48 +0000] "OPTIONS /api/instructores HTTP/1.1" 204 339 "http://localhost:3000/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+proyecto-api-db       | [0mGET /programas [32m200[0m 4.656 ms - 460[0m
+proyecto-api-db       | [0mGET /aprendices [32m200[0m 5.234 ms - 1086[0m
+proyecto-api-db       | [0mGET /programas [32m200[0m 6.330 ms - 460[0m
+proyecto-api-db       | [0mGET /instructores [32m200[0m 7.506 ms - 422[0m
+proyecto-api-db       | [0mGET /cursos [32m200[0m 3.373 ms - 592[0m
+proyecto-api-backend  | 172.25.0.1 - - [02/Dec/2026:20:19:48 +0000] "OPTIONS /api/cursos HTTP/1.1" 204 339 "http://localhost:3000/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+proyecto-api-db       | [0mGET /matriculas [32m200[0m 4.832 ms - 499[0m
+proyecto-api-backend  | 172.25.0.1 - - [02/Dec/2026:20:19:48 +0000] "OPTIONS /api/calificaciones HTTP/1.1" 204 338 "http://localhost:3000/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+proyecto-api-db       | [0mGET /calificaciones [32m200[0m 3.031 ms - 384[0m
+proyecto-api-backend  | 172.25.0.1 - - [02/Dec/2026:20:19:48 +0000] "OPTIONS /api/matriculas HTTP/1.1" 204 339 "http://localhost:3000/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+proyecto-api-backend  | 172.25.0.1 - - [02/Dec/2026:20:19:48 +0000] "GET /api/health HTTP/1.1" 200 539 "http://localhost:3000/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+proyecto-api-db       | [0mGET /instructores [32m200[0m 4.140 ms - 422[0m
+proyecto-api-backend  | 172.25.0.1 - - [02/Dec/2026:20:19:48 +0000] "GET /api/aprendices HTTP/1.1" 200 1243 "http://localhost:3000/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+proyecto-api-db       | [0mGET /aprendices [32m200[0m 6.356 ms - 1086[0m
+proyecto-api-backend  | 172.25.0.1 - - [02/Dec/2026:20:19:48 +0000] "GET /api/programas HTTP/1.1" 200 731 "http://localhost:3000/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+proyecto-api-db       | [0mGET /matriculas [32m200[0m 2.831 ms - 499[0m
+proyecto-api-backend  | 172.25.0.1 - - [02/Dec/2026:20:19:48 +0000] "GET /api/instructores HTTP/1.1" 200 723 "http://localhost:3000/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+proyecto-api-backend  | 172.25.0.1 - - [02/Dec/2026:20:19:48 +0000] "GET /api/cursos HTTP/1.1" 200 974 "http://localhost:3000/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+proyecto-api-db       | [0mGET /cursos [32m200[0m 4.582 ms - 592[0m
+proyecto-api-backend  | 172.25.0.1 - - [02/Dec/2026:20:19:48 +0000] "GET /api/matriculas HTTP/1.1" 200 1086 "http://localhost:3000/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+proyecto-api-db       | [0mGET /aprendices [32m200[0m 3.716 ms - 1086[0m
+proyecto-api-db       | [0mGET /cursos [32m200[0m 3.090 ms - 592[0m
+proyecto-api-backend  | 172.25.0.1 - - [02/Dec/2026:20:19:48 +0000] "GET /api/calificaciones HTTP/1.1" 200 1011 "http://localhost:3000/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+proyecto-api-db       | [0mGET /aprendices [32m200[0m 4.064 ms - 1086[0m
+proyecto-api-backend  | 127.0.0.1 - - [02/Dec/2026:20:19:53 +0000] "OPTIONS * HTTP/1.0" 200 126 "-" "Apache/2.4.71 (Debian) PHP/8.3.37 (internal dummy connection)"
+proyecto-api-backend  | 172.25.0.1 - - [02/Dec/2026:20:20:34 +0000] "OPTIONS /api/aprendices HTTP/1.1" 204 339 "http://localhost:3000/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+proyecto-api-backend  | 172.25.0.1 - - [02/Dec/2026:20:20:34 +0000] "GET /api/aprendices HTTP/1.1" 200 1243 "http://localhost:3000/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
