@@ -15,6 +15,14 @@
       "nivel": "Técnico",
       "duracion": 15,
       "estado": true
+    },
+    {
+      "id": 3,
+      "nombre": "Prueba_1",
+      "codigo": "001",
+      "nivel": "Técnico",
+      "duracion": 12,
+      "estado": true
     }
   ],
   "aprendices": [
@@ -50,6 +58,17 @@
       "fechaNacimiento": "2004-01-10",
       "ciudad": "Neiva",
       "estado": "Inactivo"
+    },
+    {
+      "documento": "1111111111",
+      "nombres": "Aprendiz",
+      "apellidos": "Prueba",
+      "correo": "prueba1@gmail.com",
+      "telefono": "3123456789",
+      "fechaNacimiento": "2026-12-01",
+      "ciudad": "Neiva",
+      "estado": "Activo",
+      "id": 4
     }
   ],
   "instructores": [

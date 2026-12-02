@@ -138,6 +138,7 @@ const ENTITIES = {
     title: 'Matrículas',
     subtitle: 'Inscripción de aprendices en cursos',
     singular: 'Matrícula',
+    newArticle: 'Nueva',
     columns: [
       { key: 'id', label: 'ID' },
       { key: 'aprendizNombre', label: 'Aprendiz' },
@@ -185,6 +186,7 @@ const ENTITIES = {
     title: 'Calificaciones',
     subtitle: 'Registro de notas y observaciones por matrícula',
     singular: 'Calificación',
+    newArticle: 'Nueva',
     columns: [
       { key: 'id', label: 'ID' },
       { key: 'aprendizNombre', label: 'Aprendiz' },

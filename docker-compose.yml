@@ -3,7 +3,7 @@ services:
     build: ./db
     container_name: proyecto-api-db
     volumes:
-      - ./message.json:/data/message.json
+      - ./data:/data
     expose:
       - "3000"
     networks:
