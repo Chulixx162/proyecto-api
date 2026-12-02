@@ -22,12 +22,12 @@
 <body class="bg-neutral-50 text-neutral-900 antialiased selection:bg-neutral-900 selection:text-white overflow-x-hidden">
   <div class="min-h-screen flex overflow-x-hidden">
     <!-- Backdrop móvil -->
-    <div id="sidebar-backdrop" class="fixed inset-0 bg-neutral-950/35 backdrop-blur-xs z-30 hidden lg:hidden transition-opacity"></div>
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-neutral-950/35 backdrop-blur-xs z-30 hidden md:hidden transition-opacity"></div>
 
     <!-- Sidebar minimalista -->
     <aside
       id="sidebar"
-      class="fixed inset-y-0 left-0 z-40 w-72 lg:w-64 bg-white text-neutral-700 flex flex-col transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200 ease-in-out shrink-0 border-r border-neutral-200"
+      class="fixed inset-y-0 left-0 z-40 w-72 md:w-56 lg:w-64 bg-white text-neutral-700 flex flex-col transform -translate-x-full md:translate-x-0 md:static transition-transform duration-200 ease-in-out shrink-0 border-r border-neutral-200"
     >
       <div class="flex items-center justify-between px-5 py-5 border-b border-neutral-100">
         <div class="flex items-center gap-3">
@@ -39,7 +39,7 @@
             <p class="text-[11px] text-neutral-400">PHP · JSON-Server · Docker</p>
           </div>
         </div>
-        <button id="btn-close-sidebar" class="lg:hidden text-neutral-400 hover:text-neutral-900 p-1.5 rounded-lg hover:bg-neutral-100 transition" aria-label="Cerrar menú">
+        <button id="btn-close-sidebar" class="md:hidden text-neutral-400 hover:text-neutral-900 p-1.5 rounded-lg hover:bg-neutral-100 transition" aria-label="Cerrar menú">
           <i class="bi bi-x-lg"></i>
         </button>
       </div>
@@ -97,11 +97,11 @@
     <!-- Contenido principal -->
     <div class="flex-1 flex flex-col min-w-0">
       <header class="sticky top-0 z-20 bg-neutral-50/90 backdrop-blur-md border-b border-neutral-200/80 px-4 sm:px-6 lg:px-8 py-4">
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
             <button
               id="btn-open-sidebar"
-              class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-100 transition shrink-0"
+              class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-100 transition shrink-0"
               aria-label="Abrir menú"
             >
               <i class="bi bi-list text-xl"></i>
@@ -118,7 +118,7 @@
               <input
                 type="search"
                 id="search-input"
-                class="w-full sm:w-64 pl-9 pr-8 py-2.5 sm:py-2 text-sm bg-white border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-neutral-900/10 focus:border-neutral-900 transition"
+                class="w-full sm:w-56 lg:w-64 pl-9 pr-8 py-2.5 sm:py-2 text-sm bg-white border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-neutral-900/10 focus:border-neutral-900 transition"
                 placeholder="Buscar registro..."
               />
               <button id="btn-clear-search" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700" aria-label="Limpiar búsqueda">
@@ -136,7 +136,7 @@
         </div>
       </header>
 
-      <main id="content-area" class="flex-1 p-3 sm:p-6 lg:p-8 max-w-7xl 2xl:max-w-[1520px] w-full mx-auto"></main>
+      <main id="content-area" class="flex-1 p-3 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto"></main>
     </div>
   </div>
 
