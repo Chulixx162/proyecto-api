@@ -59,15 +59,30 @@ class DbClient
         ];
     }
 
-    public function getAll(string $resource): array
+    public function getAll(string $resource, bool $includeDeleted = false): array
     {
         $res = $this->request('GET', $resource);
-        return ($res['ok'] && is_array($res['data'])) ? $res['data'] : [];
+        if (!$res['ok'] || !is_array($res['data'])) {
+            return [];
+        }
+        if ($includeDeleted) {
+            return $res['data'];
+        }
+        return array_values(array_filter(
+            $res['data'],
+            fn($row): bool => is_array($row) && empty($row['deletedAt'])
+        ));
     }
 
-    public function getById(string $resource, int $id): ?array
+    public function getById(string $resource, int $id, bool $includeDeleted = false): ?array
     {
         $res = $this->request('GET', "{$resource}/{$id}");
-        return ($res['ok'] && is_array($res['data'])) ? $res['data'] : null;
+        if (!$res['ok'] || !is_array($res['data'])) {
+            return null;
+        }
+        if (!$includeDeleted && !empty($res['data']['deletedAt'])) {
+            return null;
+        }
+        return $res['data'];
     }
 }
