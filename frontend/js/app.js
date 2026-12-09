@@ -480,8 +480,9 @@ async function openFormModal(row = null) {
       }
 
       if (field.type === 'textarea') {
+        const minLen = field.minlength !== undefined ? `minlength="${field.minlength}"` : '';
         const maxLen = field.maxlength !== undefined ? `maxlength="${field.maxlength}"` : '';
-        return `<div class="${fullClass}">${labelHtml}<textarea id="f-${field.name}" name="${field.name}" rows="3" class="${inputCls}" ${maxLen} ${req}>${escapeHtml(val)}</textarea></div>`;
+        return `<div class="${fullClass}">${labelHtml}<textarea id="f-${field.name}" name="${field.name}" rows="3" class="${inputCls}" ${minLen} ${maxLen} ${req}>${escapeHtml(val)}</textarea></div>`;
       }
 
       const maxVal = typeof field.max === 'function' ? field.max() : field.max;
@@ -637,6 +638,13 @@ els.entityForm.addEventListener('submit', async (e) => {
     const val = payload[field.name];
     if (field.required && (val === '' || val === null || val === undefined)) {
       clientErrors.push(`El campo "${field.label}" es obligatorio y no puede contener solo espacios.`);
+    } else if (typeof val === 'string' && val !== '') {
+      if (field.minlength !== undefined && val.length < field.minlength) {
+        clientErrors.push(`El campo "${field.label}" debe tener al menos ${field.minlength} caracteres.`);
+      }
+      if (field.maxlength !== undefined && val.length > field.maxlength) {
+        clientErrors.push(`El campo "${field.label}" no debe superar los ${field.maxlength} caracteres.`);
+      }
     }
     if (field.name === 'fechaNacimiento' && val) {
       const today = new Date().toISOString().slice(0, 10);
