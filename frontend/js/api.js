@@ -1,4 +1,4 @@
-const API_BASE = 'http://localhost:8080/api';
+const API_BASE = '/api';
 
 class ApiError extends Error {
   constructor(message, status, details = []) {
