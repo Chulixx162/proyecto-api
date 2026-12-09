@@ -6,6 +6,40 @@ Aplicación web desacoplada para la gestión académica (**Programas**, **Aprend
 
 > **Nota sobre persistencia:** En este proyecto con Docker, el archivo [`data/message.json`](data/message.json) cumple la función de `db.json` como capa de persistencia para `json-server` (puerto interno `3000`), mientras el cliente web se sirve en `http://localhost:3000` y la API PHP en `http://localhost:8080/api`.
 
+## Público Objetivo y Marco Normativo
+
+Este proyecto está dirigido al **SENA (Servicio Nacional de Aprendizaje)** para apoyar la gestión académica de programas de formación, cursos, instructores, aprendices, matrículas y calificaciones.
+
+- **Edad mínima de ingreso (14 años):** El **Acuerdo 009 de 2024** del Consejo Directivo Nacional del SENA (*Reglamento del Aprendiz SENA*) establece como requisito de ingreso a los programas de formación profesional integral una edad mínima de **catorce (14) años**, en concordancia con la misión de formación integral definida en la **Ley 119 de 1994 (Artículo 3)** y las disposiciones de protección al menor del **Código de la Infancia y la Adolescencia (Ley 1098 de 2006)**. Con base en este marco, el sistema valida que la fecha de nacimiento de los aprendices corresponda a una edad mínima de 14 años.
+
+## Especificación y Validación de Campos
+
+Las siguientes reglas se validan tanto en el frontend (`entities.js` / `app.js`) como en el backend (`Validator.php`) para garantizar datos coherentes dentro del contexto académico:
+
+| Entidad | Campo | Mínimo / Máximo | Tipo / Formato | Por qué |
+| :--- | :--- | :--- | :--- | :--- |
+| **Programas** | `nombre` | `3 – 50` caracteres | Texto | Evita títulos vacíos o excesivamente largos que rompan la vista en tablas y tarjetas. |
+| | `codigo` | `2 – 15` caracteres | Texto único (mayús.) | Longitud estándar para códigos institucionales (`ADSO`, `DSI`, `GRD`). |
+| | `nivel` | Catálogo cerrado | `Técnico`, `Tecnólogo`, `Especialización`, `Curso Corto` | Corresponde a los niveles oficiales de formación del SENA. |
+| | `duracion` | `1 – 120` meses | Entero | Cubre desde cursos cortos (1 mes) hasta programas extensos sin permitir cifras absurdas. |
+| **Aprendices** | `documento` | `5 – 12` dígitos | Numérico único | Cubre TI, CC y CE en Colombia sin aceptar letras ni cadenas interminables. |
+| | `nombres` / `apellidos` | `2 – 45` caracteres | Solo letras y espacios | Rango realista para nombres propios en español; impide números o textos basura. |
+| | `correo` | Máx. `80` caracteres | Email válido único | Longitud promedio suficiente para correos institucionales o personales. |
+| | `telefono` | `7 – 12` dígitos | Solo números | Cubre líneas fijas (7–10) y celulares (10–12) en Colombia. |
+| | `fechaNacimiento` | `14 – 100` años (`hoy - 100a` a `hoy - 14a`) | Fecha `YYYY-MM-DD` | Acorde con la edad mínima de ingreso del SENA (**Acuerdo 009 de 2024**) y un tope vital realista. |
+| | `ciudad` | `2 – 40` caracteres | Solo letras y espacios | Longitud suficiente para nombres de municipios y ciudades colombianas. |
+| **Instructores** | `documento` | `5 – 12` dígitos | Numérico único | Estándar de identificación nacional. |
+| | `nombres` / `apellidos` | `2 – 45` caracteres | Solo letras y espacios | Misma consistencia de nombres propios que en aprendices. |
+| | `correo` | Máx. `80` caracteres | Email válido único | Evita duplicados y correos malformados. |
+| | `especialidad` | `2 – 50` caracteres | Solo letras y espacios | Resume el área técnica del instructor con claridad. |
+| **Cursos** | `nombre` | `3 – 45` caracteres | Texto | Mantiene nombres claros en tablas y tarjetas móviles. |
+| | `descripcion` | `5 – 200` caracteres | Texto | Permite describir el objetivo del curso de forma concisa. |
+| | `horas` | `1 – 5000` horas | Entero | Rango realista de intensidad horaria académica. |
+| **Matrículas** | `fechaMatricula` | `2020-01-01` – `hoy` | Fecha `YYYY-MM-DD` | Evita fechas de siglos pasados o matrículas futuras inválidas. |
+| **Calificaciones** | `nota` | `0.0 – 5.0` | Decimal | Escala de evaluación académica estándar en Colombia (`< 3.0` se resalta en rojo). |
+| | `observacion` | `3 – 200` caracteres | Texto | Retroalimentación concreta del instructor. |
+| | `fecha` | `2020-01-01` – `hoy` | Fecha `YYYY-MM-DD` | Impide registrar evaluaciones fuera de la vigencia del sistema o en el futuro. |
+
 ## Arquitectura del Proyecto
 
 ```text
