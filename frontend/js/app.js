@@ -485,9 +485,10 @@ async function openFormModal(row = null) {
         return `<div class="${fullClass}">${labelHtml}<textarea id="f-${field.name}" name="${field.name}" rows="3" class="${inputCls}" ${minLen} ${maxLen} ${req}>${escapeHtml(val)}</textarea></div>`;
       }
 
+      const minVal = typeof field.min === 'function' ? field.min() : field.min;
       const maxVal = typeof field.max === 'function' ? field.max() : field.max;
       const attrs = [
-        field.min !== undefined ? `min="${field.min}"` : '',
+        minVal !== undefined ? `min="${minVal}"` : '',
         maxVal !== undefined ? `max="${maxVal}"` : '',
         field.step !== undefined ? `step="${field.step}"` : '',
         field.minlength !== undefined ? `minlength="${field.minlength}"` : '',
@@ -646,10 +647,11 @@ els.entityForm.addEventListener('submit', async (e) => {
         clientErrors.push(`El campo "${field.label}" no debe superar los ${field.maxlength} caracteres.`);
       }
     }
-    if (field.name === 'fechaNacimiento' && val) {
-      const today = new Date().toISOString().slice(0, 10);
-      if (val < '1920-01-01' || val > today) {
-        clientErrors.push('La fecha de nacimiento debe estar entre 1920-01-01 y la fecha actual.');
+    if (field.type === 'date' && val) {
+      const minDate = typeof field.min === 'function' ? field.min() : field.min;
+      const maxDate = typeof field.max === 'function' ? field.max() : field.max;
+      if ((minDate && val < minDate) || (maxDate && val > maxDate)) {
+        clientErrors.push(`El campo "${field.label}" debe estar entre ${minDate || '...'} y ${maxDate || '...'}.`);
       }
     }
   });

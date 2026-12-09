@@ -126,10 +126,12 @@ class Validator
         } elseif (!preg_match('/^[0-9]{7,12}$/', $telefono)) {
             $errors[] = 'El teléfono debe contener entre 7 y 12 dígitos numéricos.';
         }
+        $minBirth = date('Y-m-d', strtotime('-100 years'));
+        $maxBirth = date('Y-m-d', strtotime('-14 years'));
         if (!$this->isValidDate($fechaNacimiento)) {
             $errors[] = 'La fecha de nacimiento debe tener formato YYYY-MM-DD.';
-        } elseif ($fechaNacimiento < '1920-01-01' || $fechaNacimiento > date('Y-m-d')) {
-            $errors[] = 'La fecha de nacimiento debe estar entre 1920-01-01 y la fecha actual.';
+        } elseif ($fechaNacimiento < $minBirth || $fechaNacimiento > $maxBirth) {
+            $errors[] = 'La fecha de nacimiento debe corresponder a una edad entre 14 y 100 años.';
         }
         if ($ciudad === '') {
             $errors[] = 'La ciudad es obligatoria.';
@@ -265,6 +267,8 @@ class Validator
         }
         if (!$this->isValidDate($fechaMatricula)) {
             $errors[] = 'La fecha de matrícula debe tener formato YYYY-MM-DD.';
+        } elseif ($fechaMatricula < '2020-01-01' || $fechaMatricula > date('Y-m-d')) {
+            $errors[] = 'La fecha de matrícula debe estar entre 2020-01-01 y la fecha actual.';
         }
         if (!in_array($estado, ['Matriculado', 'Retirado', 'Finalizado'], true)) {
             $errors[] = "El estado debe ser 'Matriculado', 'Retirado' o 'Finalizado'.";
@@ -319,6 +323,8 @@ class Validator
         }
         if (!$this->isValidDate($fecha)) {
             $errors[] = 'La fecha debe tener formato YYYY-MM-DD.';
+        } elseif ($fecha < '2020-01-01' || $fecha > date('Y-m-d')) {
+            $errors[] = 'La fecha de calificación debe estar entre 2020-01-01 y la fecha actual.';
         }
 
         return [

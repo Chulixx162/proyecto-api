@@ -1,3 +1,9 @@
+function yearsAgoIso(years) {
+  const d = new Date();
+  d.setFullYear(d.getFullYear() - years);
+  return d.toISOString().slice(0, 10);
+}
+
 const ENTITIES = {
   programas: {
     title: 'Programas de Formación',
@@ -95,8 +101,8 @@ const ENTITIES = {
         name: 'fechaNacimiento',
         label: 'Fecha de nacimiento',
         type: 'date',
-        min: '1920-01-01',
-        max: () => new Date().toISOString().slice(0, 10),
+        min: () => yearsAgoIso(100),
+        max: () => yearsAgoIso(14),
         required: true,
       },
       {
@@ -257,6 +263,8 @@ const ENTITIES = {
         name: 'fechaMatricula',
         label: 'Fecha de matrícula',
         type: 'date',
+        min: '2020-01-01',
+        max: () => new Date().toISOString().slice(0, 10),
         default: () => new Date().toISOString().slice(0, 10),
         required: true,
       },
@@ -299,6 +307,8 @@ const ENTITIES = {
         name: 'fecha',
         label: 'Fecha',
         type: 'date',
+        min: '2020-01-01',
+        max: () => new Date().toISOString().slice(0, 10),
         default: () => new Date().toISOString().slice(0, 10),
         required: true,
       },
