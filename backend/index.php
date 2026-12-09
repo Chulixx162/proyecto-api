@@ -74,17 +74,21 @@ $enricher = new Enricher($db);
 switch ($method) {
     case 'GET':
         if ($id !== null) {
-            $res = $db->request('GET', "{$resource}/{$id}");
-            if (!$res['ok']) {
-                Response::error('Registro no encontrado.', $res['status'] === 404 ? 404 : 502);
+            $row = $db->getById($resource, $id);
+            if ($row === null) {
+                Response::error('Registro no encontrado.', 404);
             }
-            Response::json($enricher->enrichOne($resource, $res['data']));
+            Response::json($enricher->enrichOne($resource, $row));
         }
         $res = $db->request('GET', $resource);
         if (!$res['ok']) {
             Response::error($res['error'] ?? 'Error al consultar la base de datos.', 502);
         }
-        Response::json($enricher->enrichList($resource, is_array($res['data']) ? $res['data'] : []));
+        $activeRows = array_values(array_filter(
+            is_array($res['data']) ? $res['data'] : [],
+            fn($row): bool => is_array($row) && empty($row['deletedAt'])
+        ));
+        Response::json($enricher->enrichList($resource, $activeRows));
 
     case 'POST':
         if ($id !== null) {
@@ -150,11 +154,16 @@ switch ($method) {
         if ($blockReason !== null) {
             Response::error($blockReason, 409);
         }
-        $res = $db->request('DELETE', "{$resource}/{$id}");
+        $deletedAt = date('c');
+        $res = $db->request('PATCH', "{$resource}/{$id}", ['deletedAt' => $deletedAt]);
         if (!$res['ok']) {
             Response::error($res['error'] ?? 'No se pudo eliminar el registro.', 502);
         }
-        Response::json(['message' => 'Registro eliminado correctamente.', 'id' => $id]);
+        Response::json([
+            'message'   => 'Registro eliminado correctamente (soft delete).',
+            'id'        => $id,
+            'deletedAt' => $deletedAt,
+        ]);
 
     default:
         Response::error("Método {$method} no permitido.", 405);

@@ -514,7 +514,7 @@ function closeFormModal() {
 
 function openDeleteModal(id) {
   state.deletingId = id;
-  els.deleteMessage.textContent = `¿Seguro que deseas eliminar el registro #${id}? Esta acción no se puede deshacer.`;
+  els.deleteMessage.textContent = `¿Seguro que deseas eliminar el registro #${id}? Se aplicará un borrado lógico (soft delete) para proteger la integridad de las relaciones.`;
   toggleModal(els.deleteModal, true);
 }
 
@@ -705,7 +705,7 @@ els.btnConfirmDelete.addEventListener('click', async () => {
   els.btnConfirmDelete.querySelector('span').textContent = 'Eliminando...';
   try {
     await Api.remove(state.currentView, state.deletingId);
-    showToast('Registro eliminado correctamente (200 OK).');
+    showToast('Registro eliminado correctamente (soft delete - 200 OK).');
     closeDeleteModal();
     await loadView(state.currentView);
   } catch (err) {
