@@ -4,6 +4,8 @@ Aplicación web desacoplada para la gestión académica (**Programas**, **Aprend
 
 ---
 
+> **Nota sobre persistencia:** En este proyecto con Docker, el archivo [`data/message.json`](data/message.json) cumple la función de `db.json` como capa de persistencia para `json-server` (puerto interno `3000`), mientras el cliente web se sirve en `http://localhost:3000` y la API PHP en `http://localhost:8080/api`.
+
 ## Arquitectura del Proyecto
 
 ```text
@@ -93,3 +95,6 @@ docker compose logs -f db backend
 
 #### 4. Vista Móvil Responsive (`360x740`)
 ![Vista Móvil Responsive](capturas/04-vista-movil-responsive.png)
+
+#### 5. Registros de Actividad (`logs`) en Consola del Servidor
+![Logs del Servidor](capturas/05-logs-servidor.png)
