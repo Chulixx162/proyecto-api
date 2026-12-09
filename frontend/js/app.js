@@ -212,16 +212,16 @@ async function renderDashboard() {
     const recentMobileCards = recentList
       .map(
         (c) => `
-      <div class="bg-neutral-50 border border-neutral-200/80 rounded-xl p-3.5 space-y-2">
+      <div class="bg-neutral-50 border border-neutral-200/80 rounded-xl p-4 space-y-2.5">
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
-            <p class="font-semibold text-neutral-900 text-sm truncate">${escapeHtml(c.aprendizNombre)}</p>
-            <p class="text-xs text-neutral-500 truncate">${escapeHtml(c.cursoNombre)}</p>
+            <p class="font-semibold text-neutral-900 text-base truncate">${escapeHtml(c.aprendizNombre)}</p>
+            <p class="text-sm text-neutral-500 truncate">${escapeHtml(c.cursoNombre)}</p>
           </div>
           ${formatCell(c.nota, { type: 'grade' })}
         </div>
-        <p class="text-xs text-neutral-600 bg-white rounded-lg px-3 py-2 border border-neutral-100">${escapeHtml(c.observacion)}</p>
-        <p class="text-[11px] text-neutral-400 flex items-center gap-1"><i class="bi bi-calendar3"></i> ${escapeHtml(c.fecha)}</p>
+        <p class="text-sm text-neutral-600 bg-white rounded-lg px-3 py-2 border border-neutral-100">${escapeHtml(c.observacion)}</p>
+        <p class="text-xs text-neutral-400 flex items-center gap-1"><i class="bi bi-calendar3"></i> ${escapeHtml(c.fecha)}</p>
       </div>`
       )
       .join('');
@@ -361,34 +361,34 @@ function renderTable() {
         .map(
           (c) => `
           <div class="min-w-0">
-            <dt class="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">${escapeHtml(c.label)}</dt>
-            <dd class="text-xs font-medium text-neutral-700 truncate mt-0.5">${formatCell(row[c.key], c)}</dd>
+            <dt class="text-sm font-semibold uppercase tracking-wider text-neutral-400">${escapeHtml(c.label)}</dt>
+            <dd class="text-base font-medium text-neutral-700 truncate mt-0.5">${formatCell(row[c.key], c)}</dd>
           </div>`
         )
         .join('');
 
       const mobileToggleBtn = isAprendices
-        ? `<button class="col-span-2 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-neutral-200 bg-neutral-50 hover:bg-neutral-100 text-neutral-700 text-xs font-medium transition cursor-pointer" data-toggle-status="${row.id}">
+        ? `<button class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-neutral-200 bg-neutral-50 hover:bg-neutral-100 text-neutral-700 text-base font-medium transition cursor-pointer" data-toggle-status="${row.id}">
             <i class="bi bi-arrow-repeat"></i> ${row.estado === 'Activo' ? 'Cambiar a Inactivo' : 'Cambiar a Activo'}
           </button>`
         : '';
 
       return `
-        <article class="bg-white border border-neutral-200 rounded-2xl p-4 space-y-3">
+        <article class="bg-white border border-neutral-200 rounded-2xl p-4 sm:p-5 space-y-3.5">
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0">
-              <span class="text-[11px] font-medium text-neutral-400">#${escapeHtml(row.id)}</span>
-              <h4 class="text-sm font-semibold text-neutral-900 truncate">${titleText}</h4>
+              <span class="text-base font-medium text-neutral-400">#${escapeHtml(row.id)}</span>
+              <h4 class="text-lg font-semibold text-neutral-900 truncate">${titleText}</h4>
             </div>
             ${badgeHtml}
           </div>
-          ${metaHtml ? `<dl class="grid grid-cols-1 min-[420px]:grid-cols-2 gap-2.5 pt-2.5 border-t border-neutral-100">${metaHtml}</dl>` : ''}
-          <div class="grid grid-cols-2 gap-2 pt-2.5 border-t border-neutral-100">
+          ${metaHtml ? `<dl class="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 pt-3 border-t border-neutral-100">${metaHtml}</dl>` : ''}
+          <div class="flex flex-col gap-2 pt-3 border-t border-neutral-100">
             ${mobileToggleBtn}
-            <button class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-700 text-xs font-medium transition cursor-pointer" data-edit="${row.id}">
+            <button class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-700 text-lg font-medium transition cursor-pointer" data-edit="${row.id}">
               <i class="bi bi-pencil"></i> Editar
             </button>
-            <button class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-xs font-medium transition cursor-pointer" data-delete="${row.id}">
+            <button class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-base font-medium transition cursor-pointer" data-delete="${row.id}">
               <i class="bi bi-trash3"></i> Eliminar
             </button>
           </div>
