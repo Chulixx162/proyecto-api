@@ -44,7 +44,7 @@ docker compose up -d --build
 
 ### 2. URLs de acceso
 - **Frontend (Cliente Web local):** [http://localhost:3000](http://localhost:3000)
-- **Túnel público (Cloudflare Tunnel):** [https://geology-accurately-rejected-alto.trycloudflare.com](https://geology-accurately-rejected-alto.trycloudflare.com)
+- **Túnel público (Cloudflare Tunnel temporal):** [https://weblogs-instant-milk-max.trycloudflare.com](https://weblogs-instant-milk-max.trycloudflare.com)
 - **Backend API REST:** [http://localhost:8080/api](http://localhost:8080/api) (también proxied en `/api` desde el frontend)
 - **Verificación de salud:** [http://localhost:8080/api/health](http://localhost:8080/api/health)
 
