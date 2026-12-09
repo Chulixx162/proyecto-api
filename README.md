@@ -43,9 +43,15 @@ docker compose up -d --build
 ```
 
 ### 2. URLs de acceso
-- **Frontend (Cliente Web):** [http://localhost:3000](http://localhost:3000)
-- **Backend API REST:** [http://localhost:8080/api](http://localhost:8080/api)
+- **Frontend (Cliente Web local):** [http://localhost:3000](http://localhost:3000)
+- **Túnel público (Cloudflare Tunnel):** [https://geology-accurately-rejected-alto.trycloudflare.com](https://geology-accurately-rejected-alto.trycloudflare.com)
+- **Backend API REST:** [http://localhost:8080/api](http://localhost:8080/api) (también proxied en `/api` desde el frontend)
 - **Verificación de salud:** [http://localhost:8080/api/health](http://localhost:8080/api/health)
+
+> **Para volver a exponer el túnel con Docker:**
+> ```bash
+> docker run -d --name proyecto-api-tunnel --network proyecto-api_app-network cloudflare/cloudflared:latest tunnel --no-autoupdate --url http://frontend:80
+> ```
 
 ### 3. Monitorear logs del servidor en consola
 Para observar en tiempo real todas las peticiones HTTP (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`) recibidas por el backend y `json-server`:
